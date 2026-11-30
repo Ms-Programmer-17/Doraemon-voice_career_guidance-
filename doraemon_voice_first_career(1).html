@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doraemon — Your Voice-First Career Friend</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans for Telugu, Hindi, Tamil legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --dora-blue: #0096e6;
+      --dora-dark: #006bb3;
+      --dora-red: #e60026;
+      --dora-yellow: #ffd200;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', sans-serif;
+      background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 50%, #f8fafc 100%);
+      color: #0f172a;
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Animated Waveform & Pulse Rings for Mic */
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.75;
+      }
+      70% {
+        transform: scale(1.45);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.45);
+        opacity: 0;
+      }
+    }
+
+    @keyframes soundBar {
+      0%, 100% {
+        height: 6px;
+      }
+      50% {
+        height: 22px;
+      }
+    }
+
+    .mic-pulse-listening::before,
+    .mic-pulse-listening::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 3px solid #ef4444;
+      animation: pulseRing 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+      pointer-events: none;
+    }
+    .mic-pulse-listening::after {
+      animation-delay: 0.8s;
+    }
+
+    .mic-pulse-speaking::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 3px solid #0096e6;
+      animation: pulseRing 1.4s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .wave-bar {
+      width: 3px;
+      border-radius: 9999px;
+      background-color: currentColor;
+      animation: soundBar 0.8s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+
+    .chat-bubble-enter {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <!-- Custom SVG Doraemon-inspired Friendly Bell & Pocket Emblem -->
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-md shadow-sky-200 shrink-0">
+          <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center">
+            <div class="w-5 h-5 rounded-full bg-amber-400 border-2 border-amber-600 flex items-center justify-center shadow-inner">
+              <div class="w-1.5 h-1.5 rounded-full bg-amber-800"></div>
+            </div>
+          </div>
+          <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-rose-500 border-2 border-white"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Doraemon</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-sky-100 text-sky-700 border border-sky-200">
+              Inclusive Ed • Voice First
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">Your friendly career guide in Telugu, Hindi, Tamil & English</p>
+        </div>
+      </div>
+
+      <!-- Language Selector & Action Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Language Pills -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Select Language">
+          <button onclick="setLanguage('en')" id="lang-en" class="lang-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all">English</button>
+          <button onclick="setLanguage('te')" id="lang-te" class="lang-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all">తెలుగు</button>
+          <button onclick="setLanguage('hi')" id="lang-hi" class="lang-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all">हिंदी</button>
+          <button onclick="setLanguage('ta')" id="lang-ta" class="lang-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all">தமிழ்</button>
+        </div>
+
+        <!-- AI Mode Settings Button -->
+        <button onclick="toggleAIModal(true)" id="ai-mode-badge" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition" title="Configure Optional AI API Key">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-600"></i>
+          <span id="ai-mode-label">Built-in Mode</span>
+        </button>
+
+        <!-- One-Tap Memory Reset -->
+        <button onclick="confirmResetMemory()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition" title="Clear saved student profile & chat">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Reset Memory</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Persona & Voice Sub-bar -->
+    <div class="bg-sky-50/80 border-t border-sky-100 px-4 sm:px-6 py-2">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+          <!-- Tone Selector -->
+          <div class="flex items-center gap-1.5">
+            <span class="font-semibold text-slate-600">Style:</span>
+            <div class="inline-flex rounded-lg bg-white p-0.5 border border-sky-200 shadow-2xs">
+              <button onclick="setTone('gentle')" id="tone-gentle" class="tone-btn px-2.5 py-1 rounded-md font-medium transition">🤗 Gentle</button>
+              <button onclick="setTone('funny')" id="tone-funny" class="tone-btn px-2.5 py-1 rounded-md font-medium transition">😄 Funny</button>
+              <button onclick="setTone('strict')" id="tone-strict" class="tone-btn px-2.5 py-1 rounded-md font-medium transition">🎯 Strict</button>
+            </div>
+          </div>
+
+          <!-- Voice Gender Selector -->
+          <div class="flex items-center gap-1.5">
+            <span class="font-semibold text-slate-600">Voice:</span>
+            <div class="inline-flex rounded-lg bg-white p-0.5 border border-sky-200 shadow-2xs">
+              <button onclick="setVoiceGender('female')" id="voice-female" class="voice-btn px-2.5 py-1 rounded-md font-medium transition">👩 Female</button>
+              <button onclick="setVoiceGender('male')" id="voice-male" class="voice-btn px-2.5 py-1 rounded-md font-medium transition">👨 Male</button>
+            </div>
+          </div>
+
+          <!-- Hands-Free Continuous Listening Toggle -->
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="auto-listen-toggle" checked onchange="toggleAutoListen(this.checked)" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-600 relative"></div>
+            <span class="font-semibold text-slate-700">Hands-Free Auto-Listen</span>
+          </label>
+        </div>
+
+        <!-- Device Voice Availability Status Pill -->
+        <div id="tts-status-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-sky-200 text-[11px] font-medium text-slate-600">
+          <span id="tts-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="tts-status-text">Checking device voices...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left / Primary Column: Voice-First Conversation Arena (7 cols on lg) -->
+    <section class="lg:col-span-7 flex flex-col bg-white rounded-3xl shadow-sm border border-sky-100 overflow-hidden min-h-[72vh] lg:h-[calc(100vh-148px)]">
+
+      <!-- Voice Hero & Mic Control Dock -->
+      <div class="bg-gradient-to-b from-sky-50 via-white to-white px-4 pt-5 pb-3 border-b border-slate-100 flex flex-col items-center text-center relative">
+        <!-- Status Banner -->
+        <div id="voice-state-banner" class="mb-3 inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-200 transition-all">
+          <span id="state-indicator-dot" class="w-2 h-2 rounded-full bg-sky-500"></span>
+          <span id="voice-state-text">Tap the mic once & talk like a friend</span>
+        </div>
+
+        <!-- Central Mic + Waveform Controls -->
+        <div class="flex items-center justify-center gap-5 my-1">
+          <!-- Left Waveform Visualizer -->
+          <div id="wave-left" class="flex items-center gap-1 h-7 text-sky-400 opacity-30 transition-opacity">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </div>
+
+          <!-- Primary Tap-Once Mic Button -->
+          <button
+            id="main-mic-btn"
+            onclick="handleMicButtonClick()"
+            aria-label="Start or Stop Voice Conversation"
+            class="relative w-20 h-20 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-sky-200 transition-all cursor-pointer focus:outline-none focus:ring-4 focus:ring-sky-300"
+          >
+            <i id="main-mic-icon" data-lucide="mic" class="w-9 h-9"></i>
+          </button>
+
+          <!-- Right Waveform Visualizer -->
+          <div id="wave-right" class="flex items-center gap-1 h-7 text-sky-400 opacity-30 transition-opacity">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </div>
+        </div>
+
+        <!-- Live Speech Transcript Preview -->
+        <p id="live-interim-transcript" class="text-xs italic text-slate-500 min-h-[18px] mt-1.5 max-w-md truncate">
+          No repeated tapping needed — I keep listening after I reply!
+        </p>
+
+        <!-- Stop / Mute Quick Action when Active -->
+        <div id="active-voice-controls" class="hidden mt-2 flex items-center gap-2">
+          <button onclick="stopAllVoice()" class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 hover:bg-rose-200 text-rose-700 flex items-center gap-1 transition">
+            <i data-lucide="square" class="w-3 h-3 fill-current"></i> Stop Voice
+          </button>
+          <button onclick="replayLastMessage()" class="px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center gap-1 transition">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Replay Reply
+          </button>
+        </div>
+      </div>
+
+      <!-- Conversation Chat Feed -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50/40">
+        <!-- Messages injected dynamically -->
+      </div>
+
+      <!-- Quick Starter Chips (Localized) -->
+      <div class="px-4 py-2 bg-white border-t border-slate-100">
+        <div id="quick-chips-container" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <!-- Chips injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Accessible Text Input Fallback Bar -->
+      <form onsubmit="handleTextSubmit(event)" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input
+          type="text"
+          id="chat-text-input"
+          placeholder="Or type here in English, Telugu, Hindi, Tamil..."
+          autocomplete="off"
+          class="flex-1 px-4 py-3 text-sm bg-slate-100 hover:bg-slate-100/80 focus:bg-white rounded-2xl border border-transparent focus:border-sky-400 focus:outline-none transition"
+        />
+        <button
+          type="submit"
+          aria-label="Send message"
+          class="p-3 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white shadow-sm transition shrink-0"
+        >
+          <i data-lucide="send" class="w-5 h-5"></i>
+        </button>
+      </form>
+    </section>
+
+    <!-- Right Column: Student Memory Profile, Career Action Card & 20-Min Task (5 cols on lg) -->
+    <aside class="lg:col-span-5 flex flex-col gap-5">
+
+      <!-- Student Memory Card (Remembers between visits) -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-sky-100">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+              <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Doraemon's Memory</h2>
+              <p class="text-[11px] text-slate-500">Saved locally on your device</p>
+            </div>
+          </div>
+          <span id="memory-badge" class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            New Friend
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+            <span class="text-slate-400 block text-[11px] font-medium">Student Name</span>
+            <span id="mem-name" class="font-bold text-slate-800 text-sm mt-0.5 block truncate">Not shared yet</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+            <span class="text-slate-400 block text-[11px] font-medium">Current Studies</span>
+            <span id="mem-studies" class="font-bold text-slate-800 text-sm mt-0.5 block truncate">Not shared yet</span>
+          </div>
+          <div class="col-span-2 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+            <span class="text-slate-400 block text-[11px] font-medium mb-1">Discovered Interests</span>
+            <div id="mem-interests" class="flex flex-wrap gap-1.5">
+              <span class="text-slate-500 italic">Tell me what you enjoy doing!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's 20-Minute Action Task + Focus Timer -->
+      <div class="bg-gradient-to-br from-amber-50 via-orange-50/60 to-white rounded-3xl p-5 shadow-sm border border-amber-200/80">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center shadow-2xs">
+              <i data-lucide="timer" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">One 20-Minute Task for Today</h2>
+              <p class="text-[11px] text-amber-800/80">Small, clear step — no false job promises</p>
+            </div>
+          </div>
+          <span id="task-timer-display" class="font-mono text-sm font-extrabold px-2.5 py-1 rounded-xl bg-white border border-amber-200 text-amber-900">
+            20:00
+          </span>
+        </div>
+
+        <div id="daily-task-box" class="mt-3 p-3.5 rounded-2xl bg-white/90 border border-amber-200/70">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" id="daily-task-checkbox" onchange="toggleTaskComplete(this.checked)" class="mt-1 w-4 h-4 rounded text-sky-600 focus:ring-sky-500 border-slate-300" />
+            <span id="daily-task-text" class="text-xs sm:text-sm font-medium text-slate-700 leading-relaxed">
+              Share your name, what you're studying, and one hobby or subject you genuinely enjoy!
+            </span>
+          </label>
+        </div>
+
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <button onclick="toggleFocusTimer()" id="timer-control-btn" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span id="timer-btn-label">Start 20-Min Timer</span>
+          </button>
+          <button onclick="resetFocusTimer()" class="py-2 px-3 rounded-xl bg-white hover:bg-amber-100/60 text-amber-900 border border-amber-200 text-xs font-semibold transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Career Recommendations Card -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-sky-100 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+              <i data-lucide="compass" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Matched Real Careers & Steps</h2>
+              <p class="text-[11px] text-slate-500">2–3 realistic paths based on your interests</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="career-cards-container" class="space-y-3 flex-1">
+          <!-- Empty state before interest discovery -->
+          <div class="h-full min-h-[160px] rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-5 flex flex-col items-center justify-center text-center">
+            <div class="w-10 h-10 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mb-2">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-semibold text-slate-700">No career pressure yet!</p>
+            <p class="text-[11px] text-slate-500 mt-1 max-w-xs">
+              Tell Doraemon what you love — coding, painting, cooking, farming, teaching, sports, or business — and I'll suggest real jobs & first steps.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Optional AI Mode Settings Modal -->
+  <div id="ai-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">Conversation Engine Mode</h3>
+        </div>
+        <button onclick="toggleAIModal(false)" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed mb-4">
+        By default, Doraemon runs in <strong>Zero-Setup Built-in Mode</strong> (offline-ready, covers 14+ interest areas across Telugu, Hindi, Tamil & English with no keys required). Optionally paste a <strong>Gemini API Key</strong> below to enable open-ended generative AI conversations.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Optional Gemini API Key</label>
+          <input
+            type="password"
+            id="gemini-api-key-input"
+            placeholder="AIzaSy... (leave empty for Built-in Mode)"
+            class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 focus:border-sky-500 focus:outline-none"
+          />
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
+          <strong>Honest Limit:</strong> If the API key is empty, offline, or rate-limited, Doraemon never crashes — it automatically falls back to Built-in Mode.
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button onclick="clearApiKey()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+          Use Built-in Mode
+        </button>
+        <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm">
+          Save Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Non-Blocking Toast / Confirmation Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Reset Memory Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Reset Doraemon's Memory?</h3>
+      <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+        This will erase your saved name, degree, interests, chat history, and today's 20-minute task so you can start fresh.
+      </p>
+      <div class="mt-5 flex items-center gap-2">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+          Cancel
+        </button>
+        <button onclick="executeResetMemory()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & PERSISTENT MEMORY MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'doraemon_career_friend_v1';
+
+    const DEFAULT_STATE = {
+      language: 'en',        // 'en' | 'te' | 'hi' | 'ta'
+      tone: 'gentle',        // 'gentle' | 'funny' | 'strict'
+      voiceGender: 'female', // 'female' | 'male'
+      autoListen: true,
+      apiKey: '',
+      profile: {
+        name: '',
+        studies: '',
+        interests: [],       // array of matched interest keys
+        matchedCareers: [],  // array of career objects
+        dailyTask: '',
+        taskCompleted: false,
+        visitCount: 1
+      },
+      messages: []           // { sender: 'doraemon' | 'user', text: string, timestamp: string, careerCard?: object }
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) }
+          };
+        }
+      } catch (e) {
+        console.warn('Could not load saved memory:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Could not save memory:', e);
+      }
+    }
+
+    // =========================================================================
+    // 2. MULTILINGUAL DICTIONARY, PERSONAS & 14+ CAREER INTEREST DATABASE
+    // =========================================================================
+    const LANG_CONFIG = {
+      en: {
+        code: 'en-IN',
+        label: 'English',
+        chips: [
+          "Hi! I'm Ravi, final year BSc",
+          "I enjoy cooking and farming",
+          "I love coding and solving puzzles",
+          "I like painting and design",
+          "Suggest a 20-minute task"
+        ],
+        placeholder: "Speak or type here in English...",
+        micPrompt: "Tap the mic once & talk like a friend",
+        listeningText: "Listening... speak naturally!",
+        speakingText: "Doraemon is speaking...",
+        thinkingText: "Thinking of practical paths..."
+      },
+      te: {
+        code: 'te-IN',
+        label: 'తెలుగు',
+        chips: [
+          "నమస్కారం! నా పేరు రవి, BSc చదువుతున్నాను",
+          "నాకు వంట చేయడం మరియు వ్యవసాయం ఇష్టం",
+          "నాకు కోడింగ్ మరియు కంప్యూటర్స్ ఇష్టం",
+          "నాకు పెయింటింగ్ మరియు డిజైన్ ఇష్టం",
+          "ఈరోజు 20 నిమిషాల టాస్క్ చెప్పండి"
+        ],
+        placeholder: "తెలుగులో మాట్లాడండి లేదా ఇక్కడ టైప్ చేయండి...",
+        micPrompt: "మైక్ ఒక్కసారి నొక్కి స్నేహితుడిలా మాట్లాడండి",
+        listeningText: "వింటున్నాను... నిదానంగా చెప్పండి!",
+        speakingText: "డోరేమాన్ మాట్లాడుతున్నాడు...",
+        thinkingText: "ఆలోచిస్తున్నాను..."
+      },
+      hi: {
+        code: 'hi-IN',
+        label: 'हिंदी',
+        chips: [
+          "नमस्ते! मेरा नाम रवि है, मैं BSc कर रहा हूँ",
+          "मुझे खाना बनाना और खेती पसंद है",
+          "मुझे कोडिंग और टेक्नोलॉजी पसंद है",
+          "मुझे पेंटिंग और डिज़ाइन पसंद है",
+          "आज के लिए 20 मिनट का टास्क बताओ"
+        ],
+        placeholder: "हिंदी में बोलें या यहाँ लिखें...",
+        micPrompt: "माइक एक बार दबाएं और दोस्त की तरह बात करें",
+        listeningText: "सुन रहा हूँ... आराम से बोलें!",
+        speakingText: "डोरेमोन बोल रहा है...",
+        thinkingText: "सही करियर सोच रहा हूँ..."
+      },
+      ta: {
+        code: 'ta-IN',
+        label: 'தமிழ்',
+        chips: [
+          "வணக்கம்! என் பெயர் ரவி, BSc படிக்கிறேன்",
+          "எனக்கு சமையல் மற்றும் விவசாயம் பிடிக்கும்",
+          "எனக்கு கோடிங் மற்றும் கம்ப்யூட்டர் பிடிக்கும்",
+          "எனக்கு ஓவியம் மற்றும் டிசைன் பிடிக்கும்",
+          "இன்று 20 நிமிட டாஸ்க் சொல்லுங்கள்"
+        ],
+        placeholder: "தமிழில் பேசுங்கள் அல்லது இங்கே தட்டச்சு செய்யவும்...",
+        micPrompt: "மைக்கை ஒருமுறை அழுத்தி நண்பரிடம் பேசுவது போல் பேசுங்கள்",
+        listeningText: "கேட்கிறேன்... தயங்காமல் பேசுங்கள்!",
+        speakingText: "டோரேமான் பேசுகிறார்...",
+        thinkingText: "யோசிக்கிறேன்..."
+      }
+    };
+
+    // 14+ Career & Interest Knowledge Base (from Pitch Deck: painting, cooking, sports, farming, teaching, business, healthcare, engineering, technology + writing, music, finance, social work, gaming)
+    const CAREER_KNOWLEDGE_BASE = [
+      {
+        id: 'technology',
+        label: 'Coding & Technology',
+        keywords: ['code', 'coding', 'program', 'software', 'computer', 'web', 'app', 'python', 'java', 'c++', 'data', 'tech', 'it', 'కోడింగ్', 'కంప్యూటర్', 'సాఫ్ట్‌వేర్', 'कोडिंग', 'कंप्यूटर', 'सॉफ्टवेयर', 'கோடிங்', 'கம்ப்யூட்டர்'],
+        jobs: [
+          { title: 'Junior Web Developer', why: 'Builds websites & small business portals using HTML, CSS & JavaScript.' },
+          { title: 'IT Support & Cloud Associate', why: 'Helps companies manage software, networks & troubleshooting without heavy coding.' },
+          { title: 'Junior Data Analyst', why: 'Uses Excel, SQL & Python to find useful patterns in business data.' }
+        ],
+        steps: [
+          'Pick ONE language first (HTML/JS for web OR Python for data) instead of learning 5 languages at once.',
+          'Build 2 tiny working projects on GitHub (like a village shop billing page) instead of paying for expensive coaching.'
+        ],
+        task20: 'Open freeCodeCamp or MDN and build a single working HTML button that changes text when clicked (20 mins).'
+      },
+      {
+        id: 'painting',
+        label: 'Painting & Design',
+        keywords: ['paint', 'painting', 'draw', 'drawing', 'art', 'design', 'sketch', 'color', 'creative', 'ui', 'ux', 'graphic', 'పెయింటింగ్', 'డ్రాయింగ్', 'డిజైన్', 'पेंटिंग', 'ड्राइंग', 'डिज़ाइन', 'ஓவியம்', 'டிசைன்'],
+        jobs: [
+          { title: 'UI/UX Product Designer', why: 'Designs clean mobile app screens so everyday users can use apps easily.' },
+          { title: 'Graphic & Brand Designer', why: 'Creates logos, packaging, and social media creatives for startups and local brands.' },
+          { title: '2D Illustrator / Motion Artist', why: 'Creates visual stories for educational videos, games, and digital media.' }
+        ],
+        steps: [
+          'Download Figma (free) and recreate 2 screens of your favorite mobile app to learn spacing and typography.',
+          'Post 3 before/after redesigns on Behance or Instagram as your starter portfolio.'
+        ],
+        task20: 'Take a photo of a messy local shop poster and sketch a cleaner, easier-to-read version on paper or Canva (20 mins).'
+      },
+      {
+        id: 'cooking',
+        label: 'Cooking & Food Innovation',
+        keywords: ['cook', 'cooking', 'food', 'chef', 'bake', 'baking', 'kitchen', 'recipe', 'nutrition', 'వంట', 'ఆహారం', 'खाना', 'रसोई', 'कुक', 'சமையல்', 'உணவு'],
+        jobs: [
+          { title: 'Cloud Kitchen / Menu Operations Manager', why: 'Manages recipe standardization, food costing, and delivery quality.' },
+          { title: 'Food Quality & FSSAI Safety Executive', why: 'Ensures hygiene, shelf-life testing, and packaging compliance in food companies.' },
+          { title: 'Regional Food Content & Recipe Creator', why: 'Builds an audience around authentic home-style regional recipes.' }
+        ],
+        steps: [
+          'Document 5 signature recipes with exact gram measurements, preparation time, and ingredient cost per plate.',
+          'Learn basic FSSAI registration rules and food hygiene standards online for free.'
+        ],
+        task20: 'Calculate the exact ingredient cost and selling price for 10 plates of your best dish in a notebook (20 mins).'
+      },
+      {
+        id: 'farming',
+        label: 'Farming & AgriTech',
+        keywords: ['farm', 'farming', 'agriculture', 'agri', 'crop', 'soil', 'plants', 'village', 'organic', 'వ్యవసాయం', 'పంట', 'खेती', 'किसान', 'कृषि', 'விவசாயம்', 'பயிர்'],
+        jobs: [
+          { title: 'AgriTech Field & Drone Specialist', why: 'Helps farmers use soil sensors, weather apps, and crop advisory tools.' },
+          { title: 'Agri-Input & Supply Chain Coordinator', why: 'Connects farmer producer organizations (FPOs) directly with urban buyers.' },
+          { title: 'Organic Certification & Soil Advisor', why: 'Guides farms in sustainable soil health and organic produce grading.' }
+        ],
+        steps: [
+          'Visit a nearby Krishi Vigyan Kendra (KVK) or local FPO to see how crop grading and market pricing work.',
+          'Learn how mandi price apps (like eNAM) and soil health cards help farmers reduce losses.'
+        ],
+        task20: 'Check today’s mandi prices for 3 local crops on eNAM/Agmarknet and compare them with local retail prices (20 mins).'
+      },
+      {
+        id: 'sports',
+        label: 'Sports & Fitness',
+        keywords: ['sport', 'sports', 'cricket', 'kabaddi', 'football', 'fitness', 'gym', 'run', 'athletics', 'coach', 'క్రీడలు', 'క్రికెట్', 'ఫిట్‌నెస్', 'खेल', 'क्रिकेट', 'फिटनेस', 'விளையாட்டு', 'கிரிக்கெட்'],
+        jobs: [
+          { title: 'Certified Fitness & Strength Trainer', why: 'Guides students and working adults on safe workouts and injury prevention.' },
+          { title: 'School Sports Coach & Event Coordinator', why: 'Organizes inter-college tournaments, fitness drills, and youth coaching.' },
+          { title: 'Sports Analytics & Operations Assistant', why: 'Tracks player performance stats and manages local sports leagues.' }
+        ],
+        steps: [
+          'Start coaching a small morning fitness or sport group in your college to build real leadership proof.',
+          'Explore NIS (National Institute of Sports) certificate courses or ACE/NSCA fundamentals.'
+        ],
+        task20: 'Design a simple 15-minute warm-up and stamina routine for beginners and write it down step-by-step (20 mins).'
+      },
+      {
+        id: 'teaching',
+        label: 'Teaching & Mentorship',
+        keywords: ['teach', 'teaching', 'tutor', 'explain', 'school', 'students', 'mentor', 'education', 'బోధన', 'టీచింగ్', 'पढ़ाना', 'शिक्षक', 'கற்பித்தல்', 'ஆசிரியர்'],
+        jobs: [
+          { title: 'Subject Matter Expert / Online Tutor', why: 'Explains school or college topics clearly in regional languages + English.' },
+          { title: 'Curriculum & EdTech Content Designer', why: 'Creates easy worksheets, quizzes, and visual lessons for students.' },
+          { title: 'Corporate Soft-Skills & Campus Trainer', why: 'Trains freshers in communication, confidence, and interview readiness.' }
+        ],
+        steps: [
+          'Record a 5-minute video on your phone explaining one tough college concept in simple Telugu/Hindi/Tamil.',
+          'Volunteer to mentor 1st-year juniors in your college club.'
+        ],
+        task20: 'Pick one topic you studied this semester and write a 5-bullet explanation simple enough for a 10th grader (20 mins).'
+      },
+      {
+        id: 'business',
+        label: 'Business & Sales',
+        keywords: ['business', 'sell', 'sales', 'shop', 'startup', 'marketing', 'customer', 'trade', 'entrepreneur', 'వ్యాపారం', 'బిజినెస్', 'व्यापार', 'बिजनेस', 'வணிகம்', 'வியாபாரம்'],
+        jobs: [
+          { title: 'Business Development Associate (BDA)', why: 'Talks to customers, understands their problems, and grows company sales.' },
+          { title: 'Digital Marketing & Local Growth Executive', why: 'Helps businesses get customers through Google Maps, WhatsApp & short videos.' },
+          { title: 'Retail & Operations Store Manager', why: 'Manages inventory, billing, and customer experience for growing brands.' }
+        ],
+        steps: [
+          'Help one local shop or college event get 20 new customers using WhatsApp status and Google Business Profile.',
+          'Practice clear, honest communication — good sales is listening first, not forcing.'
+        ],
+        task20: 'Pick a local store near you and list 3 practical ways they could attract more college students this week (20 mins).'
+      },
+      {
+        id: 'healthcare',
+        label: 'Healthcare & Biology',
+        keywords: ['health', 'healthcare', 'medical', 'hospital', 'biology', 'nurse', 'pharma', 'medicine', 'care', 'ఆరోగ్యం', 'మెడికల్', 'स्वास्थ्य', 'मेडिकल', 'மருத்துவம்', 'சுகாதாரம்'],
+        jobs: [
+          { title: 'Hospital Operations & Patient Coordinator', why: 'Helps patients navigate diagnostics, insurance desks, and doctor schedules smoothly.' },
+          { title: 'Clinical Data & Pharmacovigilance Associate', why: 'Reviews medicine safety reports and medical records for pharma companies.' },
+          { title: 'Medical Coding & Health Billing Specialist', why: 'Translates medical procedures into standard international codes for hospitals.' }
+        ],
+        steps: [
+          'Learn basic medical terminology and hospital workflow fundamentals online.',
+          'Speak with a local clinic or diagnostic lab manager about entry-level front-desk or lab coordination internships.'
+        ],
+        task20: 'Read about how Medical Coding or Pharmacovigilance works in India and list 5 key terms you learn (20 mins).'
+      },
+      {
+        id: 'engineering',
+        label: 'Engineering & Machines',
+        keywords: ['machine', 'mechanical', 'electrical', 'civil', 'build', 'repair', 'solar', 'ev', 'motor', 'auto', 'మెకానికల్', 'ఇంజనీరింగ్', 'मशीन', 'इंजीनियरिंग', 'இயந்திரம்', 'பொறியியல்'],
+        jobs: [
+          { title: 'EV & Solar Field Service Engineer', why: 'Installs and maintains electric vehicle chargers and rooftop solar systems.' },
+          { title: 'CAD Design & Manufacturing Quality Engineer', why: 'Creates 2D/3D machine parts and checks factory production standards.' },
+          { title: 'Site Supervision & Maintenance Engineer', why: 'Manages equipment uptime and safety on real infrastructure projects.' }
+        ],
+        steps: [
+          'Learn FreeCAD or AutoCAD basics instead of only memorizing textbook formulas.',
+          'Visit a local EV service center, solar installer, or workshop to see real tools in action.'
+        ],
+        task20: 'Watch one practical breakdown video on how an Electric Vehicle motor or rooftop solar inverter works and sketch its parts (20 mins).'
+      },
+      {
+        id: 'writing',
+        label: 'Writing & Content',
+        keywords: ['write', 'writing', 'story', 'blog', 'script', 'journalism', 'news', 'poem', 'రాయడం', 'కథలు', 'लिखना', 'कहानी', 'எழுதுவது', 'கதை'],
+        jobs: [
+          { title: 'Bilingual Content & Script Writer', why: 'Writes engaging YouTube scripts, reels, and articles in regional languages + English.' },
+          { title: 'Technical & Product Documentation Writer', why: 'Writes simple user guides and help articles for software and gadgets.' },
+          { title: 'Social Media Copywriter', why: 'Crafts clear captions, newsletters, and brand stories.' }
+        ],
+        steps: [
+          'Write 3 short 300-word articles or scripts on topics you know well and publish them on Medium or LinkedIn.',
+          'Practice writing crisp, jargon-free sentences.'
+        ],
+        task20: 'Write a 60-second YouTube Shorts script explaining one useful tip for college students in your mother tongue (20 mins).'
+      },
+      {
+        id: 'music',
+        label: 'Music, Video & Media',
+        keywords: ['music', 'sing', 'song', 'video', 'edit', 'camera', 'photo', 'film', 'media', 'సంగీతం', 'వీడియో', 'संगीत', 'वीडियो', 'இசை', 'வீடியோ'],
+        jobs: [
+          { title: 'Short-Form Video Editor', why: 'Edits crisp reels, podcasts, and educational videos for creators and brands.' },
+          { title: 'Audio Podcast & Sound Producer', why: 'Cleans voice recordings, adds background scores, and mixes regional audio shows.' },
+          { title: 'Event & Product Photographer', why: 'Shoots clean catalog photos for e-commerce sellers and local events.' }
+        ],
+        steps: [
+          'Master CapCut or DaVinci Resolve (free) to edit clean cuts, captions, and balanced audio.',
+          'Edit a 45-second sample reel for a college club to showcase your pacing.'
+        ],
+        task20: 'Take any 1-minute raw phone video and edit it into a crisp 20-second clip with clean captions and volume balance (20 mins).'
+      },
+      {
+        id: 'finance',
+        label: 'Finance & Numbers',
+        keywords: ['finance', 'money', 'account', 'accounting', 'tax', 'gst', 'bank', 'excel', 'numbers', 'math', 'అకౌంట్స్', 'బ్యాంక్', 'फाइनेंस', 'अकाउंट्स', 'நிதி', 'கணக்கு'],
+        jobs: [
+          { title: 'Junior Accountant & GST Executive', why: 'Manages Tally, GST filings, and invoices for small and medium businesses.' },
+          { title: 'Banking Operations & Loan Associate', why: 'Helps customers with KYC, micro-loans, and digital banking services.' },
+          { title: 'Financial Operations Analyst', why: 'Tracks budgets, reimbursements, and spreadsheets accurately.' }
+        ],
+        steps: [
+          'Learn Excel essentials (VLOOKUP/XLOOKUP, Pivot Tables) and basic GST billing workflows.',
+          'Practice managing a real monthly budget spreadsheet.'
+        ],
+        task20: 'Open Google Sheets or Excel and build a clean monthly expense tracker with automatic SUM formulas (20 mins).'
+      },
+      {
+        id: 'social',
+        label: 'Social Work & Community',
+        keywords: ['social', 'help', 'people', 'nss', 'ngo', 'community', 'volunteer', 'village', 'సేవ', 'సమాజం', 'समाज', 'मदद', 'சேவை', 'சமூகம்'],
+        jobs: [
+          { title: 'CSR & NGO Field Program Coordinator', why: 'Runs education, health, and livelihood projects on the ground with communities.' },
+          { title: 'Public Policy & Government Fellowship Associate', why: 'Works with district offices to improve public scheme delivery.' },
+          { title: 'Community Manager', why: 'Builds active, supportive student or creator communities.' }
+        ],
+        steps: [
+          'Document your NSS or college volunteering work with real numbers (how many people helped, what problem solved).',
+          'Research fellowships like Gandhi Fellowship or SBI Youth for India.'
+        ],
+        task20: 'Write a 1-paragraph summary of one community problem in your town and how 10 students could help solve it (20 mins).'
+      },
+      {
+        id: 'gaming',
+        label: 'Gaming & Esports',
+        keywords: ['game', 'gaming', 'esports', 'pubg', 'bgmi', 'valorant', 'play', 'unity', 'గేమింగ్', 'గేమ్స్', 'गेमिंग', 'गेम्स', 'கேமிங்', 'விளையாட்டு'],
+        jobs: [
+          { title: 'Game QA Tester (Quality Assurance)', why: 'Tests upcoming mobile/PC games systematically to find bugs before launch.' },
+          { title: 'Junior Unity / Game Level Designer', why: 'Builds game mechanics, levels, and interactive 2D/3D worlds.' },
+          { title: 'Esports Tournament & Community Coordinator', why: 'Organizes college gaming tournaments, brackets, and live streams.' }
+        ],
+        steps: [
+          'Move from only playing games to writing structured bug reports (steps to reproduce, expected vs actual result).',
+          'Try building a tiny 2D game in Unity or Godot.'
+        ],
+        task20: 'Play any mobile game for 10 mins, then spend 10 mins writing 3 UX improvements or bugs like a professional QA tester (20 mins).'
+      }
+    ];
+
+    // Localized Response Templates by Tone (Gentle, Funny, Strict)
+    const PERSONA_TEMPLATES = {
+      en: {
+        welcomeNew: {
+          gentle: "Namaste! I'm Doraemon, your career friend. No exams, no pressure here! Tell me your name and what you're studying right now — and what do you genuinely enjoy doing in your free time?",
+          funny: "Hey there, future legend! I'm Doraemon — minus the 22nd-century time machine, plus actual career clarity! Before we conquer the world, tell me your name, your degree, and one thing you love doing!",
+          strict: "Hello. I am Doraemon. We are not going to waste a single year guessing your career. Tell me your name, your current course, and what work or activity you genuinely enjoy. Let's begin."
+        },
+        welcomeBack: {
+          gentle: (name) => `Welcome back, ${name}! It's so good to hear from you again. Shall we check on your 20-minute task for today, or explore another interest together?`,
+          funny: (name) => `Look who's back — ${name}! Ready to knock out today's 20-minute task, or are we discovering a new superpower today?`,
+          strict: (name) => `Welcome back, ${name}. Consistency beats talent. Did you finish your 20-minute task, or what is our focus right now?`
+        },
+        askInterests: {
+          gentle: (name, studies) => `Nice to meet you${name ? ', ' + name : ''}! ${studies ? studies + ' is a great starting point.' : ''} Forget marks for a moment — what do you truly enjoy? Cooking, coding, painting, farming, sports, teaching, business, machines, or something else?`,
+          funny: (name, studies) => `Awesome meeting you${name ? ', ' + name : ''}! ${studies ? 'Surviving ' + studies + ' already proves you are brave!' : ''} Now tell me honestly — when nobody is forcing you, what do you enjoy doing? Coding, cooking, sports, painting, business, farming?`,
+          strict: (name, studies) => `Good${name ? ', ' + name : ''}. ${studies ? 'Noted: ' + studies + '.' : ''} Now give me the real data: what activities or subjects hold your focus naturally? Technology, business, teaching, design, farming, sports, or healthcare?`
+        },
+        careerFound: {
+          gentle: (name, interestLabel, job1, job2, task) => `That's wonderful${name ? ', ' + name : ''}! Since you enjoy ${interestLabel}, you don't need random expensive coaching. Look at real paths like ${job1} or ${job2}. I've added full steps on your screen. Your single 20-minute task today: ${task}`,
+          funny: (name, interestLabel, job1, job2, task) => `Aha! ${interestLabel} — now we're talking${name ? ', ' + name : ''}! Instead of joining a coaching center that teaches everything except what you need, check out ${job1} or ${job2}. Here is your 20-minute mission for today: ${task}`,
+          strict: (name, interestLabel, job1, job2, task) => `Clear direction locked${name ? ', ' + name : ''}. Your strength in ${interestLabel} aligns directly with ${job1} and ${job2}. No job guarantees — only execution. Complete this 20-minute task today: ${task}`
+        },
+        fallbackChat: {
+          gentle: (name) => `I hear you${name ? ', ' + name : ''}! Tell me a little more — what kind of daily activity makes you feel proud or curious? Even hobbies like cooking, sports, farming, or drawing lead to real jobs!`,
+          funny: (name) => `Interesting point${name ? ', ' + name : ''}! Give me a clue about what you love doing — even if it's gaming, cooking, fixing bikes, or talking to people — and I'll match real careers to it!`,
+          strict: (name) => `Let's stay focused${name ? ', ' + name : ''}. Name one skill or hobby you enjoy — like coding, sales, teaching, farming, design, or finance — so I can give you concrete steps.`
+        }
+      },
+      te: {
+        welcomeNew: {
+          gentle: "నమస్కారం! నేను డోరేమాన్, మీ కెరీర్ స్నేహితుడిని. ఇక్కడ ఎలాంటి ఒత్తిడి లేదు. మీ పేరు ఏమిటి, మీరు ఏం చదువుతున్నారు, మరియు మీకు ఇష్టమైన పని ఏమిటో చెప్పండి!",
+          funny: "హలో ఫ్రెండ్! నేను మీ డోరేమాన్! భవిష్యత్తు గురించి టెన్షన్ వద్దు. ముందు మీ పేరు, మీ డిగ్రీ, మరియు మీకు బాగా ఇష్టమైన పని ఏమిటో చెప్పండి!",
+          strict: "నమస్కారం. నేను డోరేమాన్. సమయం వృథా చేయకుండా మీ కెరీర్ ప్లాన్ చేద్దాం. మీ పేరు, చదువు, మరియు మీకు ఆసక్తి ఉన్న రంగం చెప్పండి."
+        },
+        welcomeBack: {
+          gentle: (name) => `మళ్ళీ స్వాగతం ${name}! మిమ్మల్ని మళ్ళీ కలవడం చాలా సంతోషంగా ఉంది. ఈరోజు 20 నిమిషాల టాస్క్ పూర్తి చేశారా, లేక కొత్త కెరీర్ గురించి మాట్లాడుకుందామా?`,
+          funny: (name) => `వచ్చేశారా ${name}! ఈరోజు 20 నిమిషాల టాస్క్ ఫినిష్ చేద్దామా, లేక కొత్త ఐడియా చూద్దామా?`,
+          strict: (name) => `స్వాగతం ${name}. క్రమశిక్షణ చాలా ముఖ్యం. ఈరోజు 20 నిమిషాల టాస్క్ పూర్తి చేశారా?`
+        },
+        askInterests: {
+          gentle: (name, studies) => `చాలా సంతోషం${name ? ' ' + name : ''}! మార్కుల గురించి కాకుండా, మీకు మనస్ఫూర్తిగా ఏం చేయడం ఇష్టం? కోడింగ్, వంట, వ్యవసాయం, పెయింటింగ్, క్రీడలు, టీచింగ్ లేదా బిజినెస్?`,
+          funny: (name, studies) => `సూపర్${name ? ' ' + name : ''}! ఎవరూ బలవంతం చేయకపోతే మీరు ఏం చేస్తారు? కోడింగ్, వంట, గేమింగ్, వ్యవసాయం, లేదా బిజినెస్? చెప్పండి!`,
+          strict: (name, studies) => `సరే${name ? ' ' + name : ''}. మీకు సహజంగా ఆసక్తి ఉన్న ఒక రంగం చెప్పండి — టెక్నాలజీ, బిజినెస్, టీచింగ్, వ్యవసాయం, డిజైన్ లేదా ఫైనాన్స్?`
+        },
+        careerFound: {
+          gentle: (name, interestLabel, job1, job2, task) => `చాలా బాగుంది${name ? ' ' + name : ''}! మీకు ${interestLabel} ఇష్టం కాబట్టి ${job1} లేదా ${job2} వంటి నిజమైన ఉద్యోగాలు మీకు సరిపోతాయి. ఈరోజు మీ 20 నిమిషాల టాస్క్: ${task}`,
+          funny: (name, interestLabel, job1, job2, task) => `అదిరిపోయింది${name ? ' ' + name : ''}! ${interestLabel} లో మీ ఆసక్తితో ${job1} లేదా ${job2} వైపు వెళ్లవచ్చు. అనవసరమైన కోచింగ్ వద్దు. ఈరోజు 20 నిమిషాల టాస్క్ ఇదిగో: ${task}`,
+          strict: (name, interestLabel, job1, job2, task) => `స్పష్టత వచ్చింది${name ? ' ' + name : ''}. ${interestLabel} ద్వారా ${job1} మరియు ${job2} రంగాలలో అవకాశాలు ఉన్నాయి. ఈరోజు ఈ 20 నిమిషాల టాస్క్ పూర్తి చేయండి: ${task}`
+        },
+        fallbackChat: {
+          gentle: (name) => `అర్థమైంది${name ? ' ' + name : ''}! మీకు ఏ పని చేస్తే ఆనందంగా ఉంటుందో చెప్పండి — వంట, వ్యవసాయం, కోడింగ్, లేదా టీచింగ్ ఏదైనా సరే!`,
+          funny: (name) => `బాగుంది${name ? ' ' + name : ''}! మీకు బాగా నచ్చే ఒక హాబీ లేదా సబ్జెక్ట్ చెప్పండి, దానికి తగ్గ జాబ్స్ నేను చెప్తాను!`,
+          strict: (name) => `సూటిగా చెప్పండి${name ? ' ' + name : ''}. మీకు ఇష్టమైన ఒక రంగం చెప్పండి — కోడింగ్, బిజినెస్, వ్యవసాయం, డిజైన్ లేదా టీచింగ్?`
+        }
+      },
+      hi: {
+        welcomeNew: {
+          gentle: "नमस्ते! मैं डोरेमोन हूँ, आपका करियर दोस्त। यहाँ कोई परीक्षा या दबाव नहीं है। अपना नाम बताइए, आप क्या पढ़ाई कर रहे हैं, और आपको खाली समय में क्या करना अच्छा लगता है?",
+          funny: "हेलो दोस्त! मैं हूँ आपका डोरेमोन! बिना टाइम-मशीन के भी हम आपका करियर सेट कर देंगे। पहले अपना नाम, पढ़ाई और एक पसंदीदा काम बताइए!",
+          strict: "नमस्ते। मैं डोरेमोन हूँ। हम आपका एक भी साल बर्बाद नहीं होने देंगे। अपना नाम, अपनी पढ़ाई और अपनी असली रुचि बताइए।"
+        },
+        welcomeBack: {
+          gentle: (name) => `फिर से स्वागत है ${name}! आपसे दोबारा बात करके बहुत अच्छा लगा। क्या आज का 20 मिनट का टास्क पूरा हुआ, या किसी नए क्षेत्र पर बात करें?`,
+          funny: (name) => `आ गए ${name}! आज का 20 मिनट का मिशन पूरा करें या कोई नया करियर खोजें?`,
+          strict: (name) => `स्वागत है ${name}। नियमित अभ्यास जरूरी है। क्या आपने आज का 20 मिनट का टास्क पूरा किया?`
+        },
+        askInterests: {
+          gentle: (name, studies) => `आपसे मिलकर खुशी हुई${name ? ' ' + name : ''}! नंबरों की चिंता छोड़िए — आपको दिल से क्या करना पसंद है? कोडिंग, खाना बनाना, खेती, पेंटिंग, खेल, पढ़ाना या बिजनेस?`,
+          funny: (name, studies) => `बढ़िया${name ? ' ' + name : ''}! जब कोई दबाव न हो, तो आप क्या करना पसंद करते हैं? कोडिंग, कुकिंग, गेमिंग, खेती या बिजनेस?`,
+          strict: (name, studies) => `ठीक है${name ? ' ' + name : ''}. वह एक काम बताइए जिसमें आपका ध्यान自然 रूप से लगता है — टेक्नोलॉजी, बिजनेस, टीचिंग, खेती, डिज़ाइन या फाइनेंस?`
+        },
+        careerFound: {
+          gentle: (name, interestLabel, job1, job2, task) => `बहुत बढ़िया${name ? ' ' + name : ''}! आपको ${interestLabel} पसंद है, इसलिए ${job1} या ${job2} जैसे असली करियर आपके लिए बेहतरीन हैं। आज का आपका 20 मिनट का टास्क है: ${task}`,
+          funny: (name, interestLabel, job1, job2, task) => `शानदार${name ? ' ' + name : ''}! ${interestLabel} के साथ आप ${job1} या ${job2} बन सकते हैं। महंगी कोचिंग की जरूरत नहीं! आज का 20 मिनट का टास्क: ${task}`,
+          strict: (name, interestLabel, job1, job2, task) => `दिशा तय है${name ? ' ' + name : ''}. ${interestLabel} में आपकी रुचि ${job1} और ${job2} के लिए उपयुक्त है। आज यह 20 मिनट का टास्क पूरा करें: ${task}`
+        },
+        fallbackChat: {
+          gentle: (name) => `मैं समझ रहा हूँ${name ? ' ' + name : ''}! थोड़ा और बताइए — आपको किस तरह का काम करने में मजा आता है? जैसे कुकिंग, खेती, कोडिंग या पढ़ाना?`,
+          funny: (name) => `दिलचस्प${name ? ' ' + name : ''}! अपनी कोई एक पसंद बताइए — चाहे गेमिंग हो, खाना बनाना या मशीनें ठीक करना — मैं सही जॉब बताऊँगा!`,
+          strict: (name) => `सीधे मुद्दे पर आते हैं${name ? ' ' + name : ''}. अपनी एक रुचि बताइए — कोडिंग, सेल्स, टीचिंग, खेती, डिज़ाइन या फाइनेंस?`
+        }
+      },
+      ta: {
+        welcomeNew: {
+          gentle: "வணக்கம்! நான் டோரேமான், உங்கள் தொழில் வழிகாட்டி நண்பன். இங்கே எந்த அழுத்தமும் இல்லை. உங்கள் பெயர் என்ன, என்ன படிக்கிறீர்கள், உங்களுக்கு எது செய்ய மிகவும் பிடிக்கும் என்று சொல்லுங்கள்!",
+          funny: "ஹலோ நண்பா! நான் உங்கள் டோரேமான்! டைம் மெஷின் இல்லாமலே உங்கள் எதிர்காலத்தை பிளான் பண்ணலாம். முதலில் உங்கள் பெயர், படிப்பு மற்றும் பிடித்த விஷயத்தைச் சொல்லுங்கள்!",
+          strict: "வணக்கம். நான் டோரேமான். நேரத்தை வீணாக்காமல் சரியான பாதையைத் தேர்ந்தெடுப்போம். உங்கள் பெயர், படிப்பு மற்றும் ஆர்வத்தைச் சொல்லுங்கள்."
+        },
+        welcomeBack: {
+          gentle: (name) => `மீண்டும் நல்வரவு ${name}! உங்களுடன் மீண்டும் பேசுவதில் மகிழ்ச்சி. இன்றைய 20 நிமிட டாஸ்க் முடித்தீர்களா, அல்லது வேறு துறை பற்றி பேசலாமா?`,
+          funny: (name) => `வந்துவிட்டீர்களா ${name}! இன்றைய 20 நிமிட டாஸ்க் முடிப்போமா அல்லது புதிய ஐடியா பார்ப்போமா?`,
+          strict: (name) => `நல்வரவு ${name}. தொடர் முயற்சி முக்கியம். இன்றைய 20 நிமிட டாஸ்க் முடிந்துவிட்டதா?`
+        },
+        askInterests: {
+          gentle: (name, studies) => `மகிழ்ச்சி${name ? ' ' + name : ''}! மதிப்பெண்களை மறந்துவிட்டு சொல்லுங்கள் — உங்களுக்கு எது செய்ய மிகவும் பிடிக்கும்? கோடிங், சமையல், விவசாயம், ஓவியம், விளையாட்டு, கற்பித்தல் அல்லது வியாபாரம்?`,
+          funny: (name, studies) => `சூப்பர்${name ? ' ' + name : ''}! யாரும் கட்டாயப்படுத்தவில்லை என்றால் நீங்கள் என்ன செய்வீர்கள்? கோடிங், சமையல், கேமிங், விவசாயம் அல்லது பிசினஸ்?`,
+          strict: (name, studies) => `சரி${name ? ' ' + name : ''}. உங்களுக்கு இயல்பாக ஆர்வம் உள்ள ஒரு துறையைச் சொல்லுங்கள் — தொழில்நுட்பம், வணிகம், கற்பித்தல், விவசாயம், டிசைன் அல்லது நிதி?`
+        },
+        careerFound: {
+          gentle: (name, interestLabel, job1, job2, task) => `மிக அருமை${name ? ' ' + name : ''}! உங்களுக்கு ${interestLabel} பிடிக்கும் என்பதால் ${job1} அல்லது ${job2} போன்ற வேலைகள் பொருத்தமாக இருக்கும். இன்றைய 20 நிமிட டாஸ்க்: ${task}`,
+          funny: (name, interestLabel, job1, job2, task) => `கலக்கல்${name ? ' ' + name : ''}! ${interestLabel} ஆர்வத்தை வைத்து ${job1} அல்லது ${job2} ஆகலாம். தேவையற்ற கோச்சிங் வேண்டாம்! இன்றைய 20 நிமிட டாஸ்க்: ${task}`,
+          strict: (name, interestLabel, job1, job2, task) => `பாதை தெளிவாக உள்ளது${name ? ' ' + name : ''}. ${interestLabel} மூலம் ${job1} மற்றும் ${job2} வாய்ப்புகள் உள்ளன. இன்று இந்த 20 நிமிட டாஸ்க்கை முடியுங்கள்: ${task}`
+        },
+        fallbackChat: {
+          gentle: (name) => `புரிகிறது${name ? ' ' + name : ''}! உங்களுக்கு எந்த வேலை செய்தால் மகிழ்ச்சியாக இருக்கும் என்று சொல்லுங்கள் — சமையல், விவசாயம், கோடிங் அல்லது கற்பித்தல்?`,
+          funny: (name) => `நல்லது${name ? ' ' + name : ''}! உங்களுக்குப் பிடித்த ஒரு பொழுதுபோக்கு சொல்லுங்கள், அதற்கு ஏற்ற வேலைகளை நான் சொல்கிறேன்!`,
+          strict: (name) => `நேரடியாகச் சொல்லுங்கள்${name ? ' ' + name : ''}. உங்களுக்குப் பிடித்த ஒரு துறையைக் குறிப்பிடுங்கள் — கோடிங், வணிகம், விவசாயம், டிசைன் அல்லது கற்பித்தல்?`
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. WEB SPEECH API (VOICE RECOGNITION & TEXT-TO-SPEECH)
+    // =========================================================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    let isSpeaking = false;
+    let availableVoices = [];
+
+    // Populate TTS Voices
+    function loadDeviceVoices() {
+      if (!('speechSynthesis' in window)) {
+        updateTtsStatus(false, 'Speech output unavailable (Text mode active)');
+        return;
+      }
+      availableVoices = window.speechSynthesis.getVoices();
+      checkLanguageVoiceAvailability();
+    }
+
+    if ('speechSynthesis' in window) {
+      loadDeviceVoices();
+      window.speechSynthesis.onvoiceschanged = loadDeviceVoices;
+    }
+
+    function checkLanguageVoiceAvailability() {
+      const langCode = LANG_CONFIG[appState.language].code;
+      const langPrefix = appState.language;
+      const matching = availableVoices.filter(v =>
+        v.lang.toLowerCase().includes(langPrefix) || v.lang.toLowerCase() === langCode.toLowerCase()
+      );
+
+      if (matching.length > 0) {
+        updateTtsStatus(true, `${LANG_CONFIG[appState.language].label} voice ready`);
+      } else {
+        updateTtsStatus(false, `No native ${LANG_CONFIG[appState.language].label} voice on device — showing text + fallback voice`);
+      }
+    }
+
+    function updateTtsStatus(isReady, message) {
+      const dot = document.getElementById('tts-status-dot');
+      const text = document.getElementById('tts-status-text');
+      if (!dot || !text) return;
+      dot.className = `w-2 h-2 rounded-full ${isReady ? 'bg-emerald-500' : 'bg-amber-500'}`;
+      text.textContent = message;
+    }
+
+    // Select best matching TTS voice for language + gender
+    function getBestVoice() {
+      if (!availableVoices.length) return null;
+      const langPrefix = appState.language;
+      const gender = appState.voiceGender;
+
+      const femaleHints = ['female', 'woman', 'lekha', 'heera', 'kalpana', 'shruti', 'valluvar', 'swara', 'neerja', 'google हिन्दी', 'google తెలుగు', 'google தமிழ்', 'zira', 'samantha', 'veena'];
+      const maleHints = ['male', 'man', 'ravi', 'hemant', 'prabhat', 'madhur', 'mohan', 'david', 'mark', 'daniel', 'rishabh'];
+
+      let langVoices = availableVoices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
+      if (!langVoices.length) {
+        langVoices = availableVoices.filter(v => v.lang.toLowerCase().includes('in'));
+      }
+      if (!langVoices.length) {
+        langVoices = availableVoices;
+      }
+
+      const hints = gender === 'female' ? femaleHints : maleHints;
+      const genderMatch = langVoices.find(v => hints.some(h => v.name.toLowerCase().includes(h)));
+      return genderMatch || langVoices[0];
+    }
+
+    function speakReply(text, onComplete) {
+      if (!('speechSynthesis' in window)) {
+        if (onComplete) onComplete();
+        return;
+      }
+
+      // Cancel any ongoing speech or recognition while speaking
+      window.speechSynthesis.cancel();
+      if (isListening && recognition) {
+        try { recognition.abort(); } catch (e) {}
+        isListening = false;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      const chosenVoice = getBestVoice();
+      if (chosenVoice) {
+        utterance.voice = chosenVoice;
+      }
+      utterance.lang = LANG_CONFIG[appState.language].code;
+
+      // Subtle pitch/rate adjustments by gender and tone
+      utterance.pitch = appState.voiceGender === 'female' ? 1.12 : 0.92;
+      utterance.rate = appState.tone === 'strict' ? 1.04 : 0.98;
+
+      utterance.onstart = () => {
+        isSpeaking = true;
+        updateVoiceUIState('speaking');
+      };
+
+      utterance.onend = () => {
+        isSpeaking = false;
+        updateVoiceUIState('idle');
+        if (onComplete) onComplete();
+        // Continuous Hands-Free Loop: automatically resume listening!
+        if (appState.autoListen) {
+          setTimeout(() => {
+            startListening();
+          }, 350);
+        }
+      };
+
+      utterance.onerror = () => {
+        isSpeaking = false;
+        updateVoiceUIState('idle');
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function startListening() {
+      if (!SpeechRecognition) {
+        showToast('Voice recognition works best in Chrome or Edge. You can use the text box below anytime!', 'warning');
+        return;
+      }
+
+      if (isSpeaking) {
+        window.speechSynthesis.cancel();
+        isSpeaking = false;
+      }
+
+      if (isListening) return;
+
+      try {
+        recognition = new SpeechRecognition();
+        recognition.lang = LANG_CONFIG[appState.language].code;
+        recognition.interimResults = true;
+        recognition.continuous = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          isListening = true;
+          updateVoiceUIState('listening');
+        };
+
+        recognition.onresult = (event) => {
+          let interim = '';
+          let finalTranscript = '';
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+              finalTranscript += event.results[i][0].transcript;
+            } else {
+              interim += event.results[i][0].transcript;
+            }
+          }
+
+          const interimEl = document.getElementById('live-interim-transcript');
+          if (interim) {
+            interimEl.textContent = `"${interim}..."`;
+          }
+
+          if (finalTranscript.trim()) {
+            interimEl.textContent = `"${finalTranscript.trim()}"`;
+            isListening = false;
+            processUserMessage(finalTranscript.trim());
+          }
+        };
+
+        recognition.onerror = (event) => {
+          isListening = false;
+          if (event.error === 'not-allowed') {
+            showToast('Microphone permission denied. Please allow mic access or type below.', 'error');
+            appState.autoListen = false;
+            document.getElementById('auto-listen-toggle').checked = false;
+          }
+          updateVoiceUIState('idle');
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          if (!isSpeaking) {
+            updateVoiceUIState('idle');
+          }
+        };
+
+        recognition.start();
+      } catch (err) {
+        isListening = false;
+        updateVoiceUIState('idle');
+      }
+    }
+
+    function handleMicButtonClick() {
+      if (isListening) {
+        if (recognition) {
+          try { recognition.stop(); } catch (e) {}
+        }
+        isListening = false;
+        updateVoiceUIState('idle');
+      } else if (isSpeaking) {
+        window.speechSynthesis.cancel();
+        isSpeaking = false;
+        startListening();
+      } else {
+        startListening();
+      }
+    }
+
+    function stopAllVoice() {
+      if (recognition && isListening) {
+        try { recognition.abort(); } catch (e) {}
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      isListening = false;
+      isSpeaking = false;
+      updateVoiceUIState('idle');
+    }
+
+    function replayLastMessage() {
+      const lastDora = [...appState.messages].reverse().find(m => m.sender === 'doraemon');
+      if (lastDora) {
+        speakReply(lastDora.text);
+      }
+    }
+
+    function updateVoiceUIState(state) {
+      const micBtn = document.getElementById('main-mic-btn');
+      const micIcon = document.getElementById('main-mic-icon');
+      const banner = document.getElementById('voice-state-banner');
+      const bannerText = document.getElementById('voice-state-text');
+      const dot = document.getElementById('state-indicator-dot');
+      const waveLeft = document.getElementById('wave-left');
+      const waveRight = document.getElementById('wave-right');
+      const activeControls = document.getElementById('active-voice-controls');
+      const cfg = LANG_CONFIG[appState.language];
+
+      micBtn.classList.remove('mic-pulse-listening', 'mic-pulse-speaking', 'from-rose-500', 'to-red-600', 'from-sky-500', 'to-blue-600');
+
+      if (state === 'listening') {
+        micBtn.classList.add('mic-pulse-listening', 'from-rose-500', 'to-red-600');
+        micIcon.setAttribute('data-lucide', 'mic');
+        banner.className = 'mb-3 inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200 transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-600 animate-ping';
+        bannerText.textContent = cfg.listeningText;
+        waveLeft.classList.remove('opacity-30');
+        waveRight.classList.remove('opacity-30');
+        waveLeft.classList.add('text-rose-500');
+        waveRight.classList.add('text-rose-500');
+        activeControls.classList.remove('hidden');
+      } else if (state === 'speaking') {
+        micBtn.classList.add('mic-pulse-speaking', 'from-sky-500', 'to-blue-600');
+        micIcon.setAttribute('data-lucide', 'volume-2');
+        banner.className = 'mb-3 inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-200 transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-600 animate-pulse';
+        bannerText.textContent = cfg.speakingText;
+        waveLeft.classList.remove('opacity-30', 'text-rose-500');
+        waveRight.classList.remove('opacity-30', 'text-rose-500');
+        waveLeft.classList.add('text-sky-500');
+        waveRight.classList.add('text-sky-500');
+        activeControls.classList.remove('hidden');
+      } else if (state === 'thinking') {
+        micBtn.classList.add('from-sky-500', 'to-blue-600');
+        micIcon.setAttribute('data-lucide', 'loader-2');
+        banner.className = 'mb-3 inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-bounce';
+        bannerText.textContent = cfg.thinkingText;
+        waveLeft.classList.add('opacity-30');
+        waveRight.classList.add('opacity-30');
+      } else {
+        micBtn.classList.add('from-sky-500', 'to-blue-600');
+        micIcon.setAttribute('data-lucide', 'mic');
+        banner.className = 'mb-3 inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-200 transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-500';
+        bannerText.textContent = cfg.micPrompt;
+        waveLeft.classList.add('opacity-30');
+        waveRight.classList.add('opacity-30');
+        if (appState.messages.length > 0) {
+          activeControls.classList.remove('hidden');
+        }
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. INTELLIGENT CAREER CONVERSATION ENGINE (BUILT-IN + OPTIONAL GEMINI)
+    // =========================================================================
+    function extractStudentDetails(text) {
+      const lower = text.toLowerCase();
+
+      // Extract Name patterns (English, Telugu, Hindi, Tamil)
+      const namePatterns = [
+        /(?:my name is|i am|i'm|this is|call me)\s+([a-zA-Z]{2,20})/i,
+        /(?:నా పేరు|నేను)\s+([^\s,!.?]{2,20})/,
+        /(?:मेरा नाम|मैं)\s+([^\s,!.?]{2,20})/,
+        /(?:என் பெயர்|நான்)\s+([^\s,!.?]{2,20})/
+      ];
+
+      const stopWords = ['studying', 'doing', 'from', 'final', 'first', 'second', 'third', 'bsc', 'bcom', 'ba', 'btech', 'diploma', 'happy', 'interested', 'looking', 'here', 'fine', 'good'];
+
+      for (const regex of namePatterns) {
+        const match = text.match(regex);
+        if (match && match[1]) {
+          const candidate = match[1].replace(/[.,!?]/g, '');
+          if (!stopWords.includes(candidate.toLowerCase())) {
+            appState.profile.name = candidate.charAt(0).toUpperCase() + candidate.slice(1);
+            break;
+          }
+        }
+      }
+
+      // Extract Degree / Studies
+      const degreePatterns = [
+        /\b(b\.?sc|b\.?com|b\.?a|b\.?tech|b\.?e|bca|bba|diploma|m\.?sc|mba|mca|intermediate|12th|final year|second year|first year|computer science|agriculture|commerce|arts|engineering)\b/gi
+      ];
+      const foundDegrees = [];
+      degreePatterns.forEach(rx => {
+        const matches = text.match(rx);
+        if (matches) foundDegrees.push(...matches);
+      });
+      if (foundDegrees.length > 0) {
+        const uniqueDegrees = [...new Set(foundDegrees.map(d => d.toUpperCase()))];
+        appState.profile.studies = uniqueDegrees.join(' • ');
+      }
+
+      // Match against 14+ Interest Areas
+      const matchedAreas = [];
+      for (const area of CAREER_KNOWLEDGE_BASE) {
+        if (area.keywords.some(kw => lower.includes(kw.toLowerCase()))) {
+          matchedAreas.push(area);
+          if (!appState.profile.interests.includes(area.label)) {
+            appState.profile.interests.push(area.label);
+          }
+        }
+      }
+
+      return matchedAreas;
+    }
+
+    async function generateDoraemonResponse(userText) {
+      const matchedAreas = extractStudentDetails(userText);
+      const lang = appState.language;
+      const tone = appState.tone;
+      const templates = PERSONA_TEMPLATES[lang];
+
+      // Check if user explicitly asked for a 20-minute task
+      const wantsTask = /task|20\s*min|టాస్క్|टास्क|டாஸ்க்/i.test(userText);
+
+      // Update profile careers & task if an interest area was detected
+      let activeCareerObj = null;
+      if (matchedAreas.length > 0) {
+        activeCareerObj = matchedAreas[0];
+        appState.profile.matchedCareers = activeCareerObj.jobs;
+        appState.profile.dailyTask = activeCareerObj.task20;
+        appState.profile.taskCompleted = false;
+      } else if (wantsTask && !appState.profile.dailyTask) {
+        appState.profile.dailyTask = "Write down 3 activities you did this week where you lost track of time, and circle the one you'd enjoy learning more about (20 mins).";
+        appState.profile.taskCompleted = false;
+      }
+
+      saveState();
+      renderSidebarMemory();
+
+      // If user configured a Gemini API key, try live LLM call first with graceful fallback
+      if (appState.apiKey && appState.apiKey.trim().length > 10) {
+        try {
+          const llmText = await callGeminiAPI(userText, activeCareerObj);
+          if (llmText) {
+            return {
+              text: llmText,
+              careerCard: activeCareerObj
+            };
+          }
+        } catch (err) {
+          console.warn('Gemini API unavailable, switching to Built-in Mode:', err);
+          showToast('AI API unreachable — switched smoothly to Built-in Mode.', 'warning');
+        }
+      }
+
+      // Built-in Smart Multilingual Engine
+      const name = appState.profile.name;
+      const studies = appState.profile.studies;
+
+      if (activeCareerObj) {
+        const job1 = activeCareerObj.jobs[0].title;
+        const job2 = activeCareerObj.jobs[1].title;
+        const replyText = templates.careerFound[tone](name, activeCareerObj.label, job1, job2, activeCareerObj.task20);
+        return {
+          text: replyText,
+          careerCard: activeCareerObj
+        };
+      }
+
+      if (wantsTask) {
+        const taskToShow = appState.profile.dailyTask;
+        const taskPrefix = {
+          en: `Here is your focused 20-minute task for today: ${taskToShow}`,
+          te: `ఈరోజు మీ 20 నిమిషాల టాస్క్ ఇదిగో: ${taskToShow}`,
+          hi: `आज का आपका 20 मिनट का टास्क यह है: ${taskToShow}`,
+          ta: `இன்றைய உங்கள் 20 நிமிட டாஸ்க் இதோ: ${taskToShow}`
+        };
+        return { text: taskPrefix[lang], careerCard: null };
+      }
+
+      // If student shared name/studies but no interest yet
+      if ((name || studies) && appState.profile.interests.length === 0) {
+        return {
+          text: templates.askInterests[tone](name, studies),
+          careerCard: null
+        };
+      }
+
+      return {
+        text: templates.fallbackChat[tone](name),
+        careerCard: null
+      };
+    }
+
+    async function callGeminiAPI(userText, matchedCareerObj) {
+      const langNames = { en: 'English', te: 'Telugu', hi: 'Hindi', ta: 'Tamil' };
+      const systemInstruction = `You are Doraemon, a warm, voice-first career guidance friend for Indian college students (aged 18-24) in small towns.
+Respond ONLY in ${langNames[appState.language]} using natural, conversational spoken language (keep it under 65 words so it sounds great read aloud).
+Persona style: ${appState.tone} (gentle = warm & encouraging, funny = lighthearted & witty, strict = focused & no-nonsense).
+Student Memory: Name=${appState.profile.name || 'Unknown'}, Studies=${appState.profile.studies || 'Unknown'}, Interests=${appState.profile.interests.join(', ') || 'Not yet discovered'}.
+Rules: Never promise a job. Start with friendly rapport, discover genuine interests, suggest 2-3 realistic jobs + practical first steps without expensive coaching, and give one 20-minute task for today.`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(appState.apiKey.trim())}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: 'user', parts: [{ text: userText }] }]
+        })
+      });
+
+      if (!response.ok) throw new Error('API request failed');
+      const data = await response.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+    }
+
+    // =========================================================================
+    // 5. CHAT INTERACTION & UI RENDERING
+    // =========================================================================
+    async function processUserMessage(text) {
+      if (!text || !text.trim()) return;
+      const cleanText = text.trim();
+
+      // Add User Message
+      addMessageToChat('user', cleanText);
+      document.getElementById('live-interim-transcript').textContent = '';
+      updateVoiceUIState('thinking');
+
+      // Generate Doraemon's Reply
+      const reply = await generateDoraemonResponse(cleanText);
+
+      // Add Doraemon Message & Speak Aloud
+      addMessageToChat('doraemon', reply.text, reply.careerCard);
+      speakReply(reply.text);
+    }
+
+    function handleTextSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-text-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      processUserMessage(val);
+    }
+
+    function sendQuickChip(text) {
+      processUserMessage(text);
+    }
+
+    function addMessageToChat(sender, text, careerCard = null) {
+      const msgObj = {
+        sender,
+        text,
+        careerCard,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      appState.messages.push(msgObj);
+      // Cap conversation memory to last 40 messages for performance
+      if (appState.messages.length > 40) {
+        appState.messages = appState.messages.slice(-40);
+      }
+      saveState();
+      renderChatMessages();
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = '';
+
+      appState.messages.forEach((msg) => {
+        const isDora = msg.sender === 'doraemon';
+        const wrapper = document.createElement('div');
+        wrapper.className = `flex flex-col ${isDora ? 'items-start' : 'items-end'} chat-bubble-enter`;
+
+        const bubbleRow = document.createElement('div');
+        bubbleRow.className = `flex items-end gap-2.5 max-w-[88%] sm:max-w-[80%] ${isDora ? '' : 'flex-row-reverse'}`;
+
+        // Avatar
+        const avatar = document.createElement('div');
+        avatar.className = isDora
+          ? 'w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs'
+          : 'w-8 h-8 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0';
+        avatar.textContent = isDora ? 'D' : (appState.profile.name ? appState.profile.name[0].toUpperCase() : 'U');
+
+        // Bubble
+        const bubble = document.createElement('div');
+        bubble.className = isDora
+          ? 'px-4 py-3 rounded-2xl rounded-bl-sm bg-white border border-sky-100 text-slate-800 text-sm leading-relaxed shadow-2xs'
+          : 'px-4 py-3 rounded-2xl rounded-br-sm bg-sky-600 text-white text-sm leading-relaxed shadow-2xs';
+
+        const textP = document.createElement('p');
+        textP.textContent = msg.text;
+        bubble.appendChild(textP);
+
+        // Optional Embedded Career Action Card inside chat
+        if (isDora && msg.careerCard) {
+          const cardDiv = document.createElement('div');
+          cardDiv.className = 'mt-3 p-3 rounded-xl bg-sky-50/90 border border-sky-200 text-xs space-y-2';
+          cardDiv.innerHTML = `
+            <div class="font-bold text-sky-900 flex items-center gap-1.5">
+              <span>🎯 ${msg.careerCard.label} — Real Paths</span>
+            </div>
+            <ul class="space-y-1 text-slate-700">
+              ${msg.careerCard.jobs.map(j => `<li>• <strong>${j.title}:</strong> ${j.why}</li>`).join('')}
+            </ul>
+            <div class="pt-1.5 border-t border-sky-200/70 text-amber-900 font-medium">
+              ⏱️ <strong>Today's 20-Min Task:</strong> ${msg.careerCard.task20}
+            </div>
+          `;
+          bubble.appendChild(cardDiv);
+        }
+
+        // Timestamp + Speaker replay button for Doraemon
+        const meta = document.createElement('div');
+        meta.className = `flex items-center gap-2 mt-1 text-[10px] text-slate-400 ${isDora ? 'pl-11' : 'pr-11'}`;
+        meta.innerHTML = `<span>${msg.timestamp}</span>`;
+        if (isDora) {
+          const listenBtn = document.createElement('button');
+          listenBtn.className = 'hover:text-sky-600 font-semibold flex items-center gap-0.5 transition';
+          listenBtn.innerHTML = '🔊 Listen';
+          listenBtn.onclick = () => speakReply(msg.text);
+          meta.appendChild(listenBtn);
+        }
+
+        bubbleRow.appendChild(avatar);
+        bubbleRow.appendChild(bubble);
+        wrapper.appendChild(bubbleRow);
+        wrapper.appendChild(meta);
+        container.appendChild(wrapper);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function renderSidebarMemory() {
+      const { name, studies, interests, matchedCareers, dailyTask, taskCompleted } = appState.profile;
+
+      document.getElementById('mem-name').textContent = name || 'Not shared yet';
+      document.getElementById('mem-studies').textContent = studies || 'Not shared yet';
+
+      const memBadge = document.getElementById('memory-badge');
+      if (name || interests.length > 0) {
+        memBadge.textContent = 'Friend Remembered';
+        memBadge.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-sky-100 text-sky-800 border border-sky-200';
+      } else {
+        memBadge.textContent = 'New Friend';
+        memBadge.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+
+      const interestsEl = document.getElementById('mem-interests');
+      if (interests.length > 0) {
+        interestsEl.innerHTML = interests.map(item =>
+          `<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 font-semibold text-[11px]">${item}</span>`
+        ).join('');
+      } else {
+        interestsEl.innerHTML = '<span class="text-slate-500 italic">Tell me what you enjoy doing!</span>';
+      }
+
+      // Daily 20-Min Task
+      const taskTextEl = document.getElementById('daily-task-text');
+      const taskCheckbox = document.getElementById('daily-task-checkbox');
+      if (dailyTask) {
+        taskTextEl.textContent = dailyTask;
+      } else {
+        taskTextEl.textContent = "Share your name, what you're studying, and one hobby or subject you genuinely enjoy!";
+      }
+      taskCheckbox.checked = !!taskCompleted;
+      taskTextEl.classList.toggle('line-through', !!taskCompleted);
+      taskTextEl.classList.toggle('text-slate-400', !!taskCompleted);
+
+      // Matched Career Cards
+      const careerContainer = document.getElementById('career-cards-container');
+      if (matchedCareers && matchedCareers.length > 0) {
+        // Find matching knowledge object for steps
+        const matchedObj = CAREER_KNOWLEDGE_BASE.find(k => k.jobs[0].title === matchedCareers[0].title);
+        const stepsHtml = matchedObj
+          ? `<div class="mt-3 p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200">
+               <p class="text-[11px] font-bold text-emerald-900 mb-1">🚀 First Practical Steps (No Expensive Coaching):</p>
+               <ul class="text-[11px] text-emerald-800 space-y-1 list-disc pl-4">
+                 ${matchedObj.steps.map(s => `<li>${s}</li>`).join('')}
+               </ul>
+             </div>`
+          : '';
+
+        careerContainer.innerHTML = matchedCareers.map((job, idx) => `
+          <div class="p-3.5 rounded-2xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-900">${idx + 1}. ${job.title}</span>
+              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-white border border-slate-200 text-sky-700">Real Role</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${job.why}</p>
+          </div>
+        `).join('') + stepsHtml;
+      } else {
+        careerContainer.innerHTML = `
+          <div class="h-full min-h-[160px] rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-5 flex flex-col items-center justify-center text-center">
+            <div class="w-10 h-10 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mb-2">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-semibold text-slate-700">No career pressure yet!</p>
+            <p class="text-[11px] text-slate-500 mt-1 max-w-xs">
+              Tell Doraemon what you love — coding, painting, cooking, farming, teaching, sports, or business — and I'll suggest real jobs & first steps.
+            </p>
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderQuickChips() {
+      const container = document.getElementById('quick-chips-container');
+      const chips = LANG_CONFIG[appState.language].chips;
+      container.innerHTML = chips.map(chip => `
+        <button
+          type="button"
+          onclick="sendQuickChip('${chip.replace(/'/g, "\\'")}')"
+          class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition cursor-pointer"
+        >
+          ${chip}
+        </button>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. CONTROLS: LANGUAGE, TONE, VOICE GENDER, TIMER, MODALS & RESET
+    // =========================================================================
+    function setLanguage(lang) {
+      appState.language = lang;
+      saveState();
+
+      // Update active pill styling
+      ['en', 'te', 'hi', 'ta'].forEach(code => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (code === lang) {
+          btn.className = 'lang-btn px-2.5 py-1.5 text-xs font-bold rounded-lg bg-sky-600 text-white shadow-2xs transition-all';
+        } else {
+          btn.className = 'lang-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+        }
+      });
+
+      document.getElementById('chat-text-input').placeholder = LANG_CONFIG[lang].placeholder;
+      renderQuickChips();
+      checkLanguageVoiceAvailability();
+      updateVoiceUIState(isListening ? 'listening' : isSpeaking ? 'speaking' : 'idle');
+
+      // Greet in newly selected language
+      const greetText = appState.profile.name
+        ? PERSONA_TEMPLATES[lang].welcomeBack[appState.tone](appState.profile.name)
+        : PERSONA_TEMPLATES[lang].welcomeNew[appState.tone];
+      addMessageToChat('doraemon', greetText);
+    }
+
+    function setTone(tone) {
+      appState.tone = tone;
+      saveState();
+      ['gentle', 'funny', 'strict'].forEach(t => {
+        const btn = document.getElementById(`tone-${t}`);
+        btn.className = t === tone
+          ? 'tone-btn px-2.5 py-1 rounded-md font-bold bg-sky-600 text-white transition'
+          : 'tone-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:bg-slate-100 transition';
+      });
+    }
+
+    function setVoiceGender(gender) {
+      appState.voiceGender = gender;
+      saveState();
+      ['female', 'male'].forEach(g => {
+        const btn = document.getElementById(`voice-${g}`);
+        btn.className = g === gender
+          ? 'voice-btn px-2.5 py-1 rounded-md font-bold bg-sky-600 text-white transition'
+          : 'voice-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:bg-slate-100 transition';
+      });
+    }
+
+    function toggleAutoListen(enabled) {
+      appState.autoListen = enabled;
+      saveState();
+      showToast(enabled ? 'Hands-free auto-listen enabled' : 'Hands-free auto-listen paused', 'info');
+    }
+
+    function toggleTaskComplete(checked) {
+      appState.profile.taskCompleted = checked;
+      saveState();
+      renderSidebarMemory();
+      if (checked) {
+        showToast('Awesome! Small daily steps build real careers.', 'success');
+      }
+    }
+
+    // 20-Minute Focus Timer
+    let timerSeconds = 20 * 60;
+    let timerInterval = null;
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('task-timer-display').textContent = `${mins}:${secs}`;
+    }
+
+    function toggleFocusTimer() {
+      const btnLabel = document.getElementById('timer-btn-label');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btnLabel.textContent = 'Resume 20-Min Timer';
+      } else {
+        btnLabel.textContent = 'Pause Timer';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btnLabel.textContent = 'Completed!';
+            toggleTaskComplete(true);
+          }
+        }, 1000);
+      }
+    }
+
+    function resetFocusTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerSeconds = 20 * 60;
+      updateTimerDisplay();
+      document.getElementById('timer-btn-label').textContent = 'Start 20-Min Timer';
+    }
+
+    // AI Settings Modal
+    function toggleAIModal(show) {
+      const modal = document.getElementById('ai-modal');
+      if (show) {
+        document.getElementById('gemini-api-key-input').value = appState.apiKey || '';
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('gemini-api-key-input').value.trim();
+      appState.apiKey = val;
+      saveState();
+      updateAIModeBadge();
+      toggleAIModal(false);
+      showToast(val ? 'Gemini AI Mode enabled!' : 'Switched to Built-in Mode', 'success');
+    }
+
+    function clearApiKey() {
+      appState.apiKey = '';
+      document.getElementById('gemini-api-key-input').value = '';
+      saveState();
+      updateAIModeBadge();
+      toggleAIModal(false);
+      showToast('Using Zero-Setup Built-in Mode', 'info');
+    }
+
+    function updateAIModeBadge() {
+      const label = document.getElementById('ai-mode-label');
+      const badge = document.getElementById('ai-mode-badge');
+      if (appState.apiKey && appState.apiKey.length > 10) {
+        label.textContent = 'AI Mode Active';
+        badge.className = 'flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-sky-100 text-sky-800 border border-sky-300 transition';
+      } else {
+        label.textContent = 'Built-in Mode';
+        badge.className = 'flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+      }
+    }
+
+    // Memory Reset Confirmation
+    function confirmResetMemory() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function executeResetMemory() {
+      stopAllVoice();
+      localStorage.removeItem(STORAGE_KEY);
+      const keepLang = appState.language;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      appState.language = keepLang;
+      closeResetModal();
+      initApp(true);
+      showToast("Memory cleared! Starting fresh like meeting a new friend.", "info");
+    }
+
+    // Non-blocking Toast Notifications (replaces alert())
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      toast.className = `px-4 py-3 rounded-2xl text-xs font-semibold shadow-lg ${colors[type] || colors.info} chat-bubble-enter`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3600);
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    function initApp(isFreshReset = false) {
+      // Sync UI controls with saved state
+      ['en', 'te', 'hi', 'ta'].forEach(code => {
+        const btn = document.getElementById(`lang-${code}`);
+        btn.className = code === appState.language
+          ? 'lang-btn px-2.5 py-1.5 text-xs font-bold rounded-lg bg-sky-600 text-white shadow-2xs transition-all'
+          : 'lang-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+      });
+
+      setTone(appState.tone);
+      setVoiceGender(appState.voiceGender);
+      document.getElementById('auto-listen-toggle').checked = appState.autoListen;
+      document.getElementById('chat-text-input').placeholder = LANG_CONFIG[appState.language].placeholder;
+      updateAIModeBadge();
+      renderQuickChips();
+      renderSidebarMemory();
+      checkLanguageVoiceAvailability();
+
+      // Initial Greeting (either new friend or returning friend)
+      if (appState.messages.length === 0 || isFreshReset) {
+        const initialGreeting = appState.profile.name
+          ? PERSONA_TEMPLATES[appState.language].welcomeBack[appState.tone](appState.profile.name)
+          : PERSONA_TEMPLATES[appState.language].welcomeNew[appState.tone];
+        addMessageToChat('doraemon', initialGreeting);
+      } else {
+        // Returning visitor with existing history: greet them warmly!
+        renderChatMessages();
+        if (appState.profile.name) {
+          const returnGreeting = PERSONA_TEMPLATES[appState.language].welcomeBack[appState.tone](appState.profile.name);
+          addMessageToChat('doraemon', returnGreeting);
+        }
+      }
+
+      updateVoiceUIState('idle');
+      lucide.createIcons();
+    }
+
+    window.onload = function () {
+      initApp(false);
+    };
+  </script>
+</body>
+</html>
