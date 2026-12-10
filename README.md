@@ -87,7 +87,7 @@ Click **Built-in Mode** at the top, paste your Gemini API key and save. If the r
 
 ## 👩‍💻 Author
 
-**Anitha**
+**Anitha, uma**
 
 ## 📌 Disclaimer
 
